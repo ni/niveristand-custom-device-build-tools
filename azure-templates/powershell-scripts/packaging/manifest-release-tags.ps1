@@ -28,10 +28,10 @@ Else
     Write-Output "No release branch packages built; skipping manifest file"
   }
 
-  If (-not("$env:CD_SOURCEBRANCH" -match "release"))
+  If (($env:CD_SOURCEBRANCH -notmatch "release") -and ($env:CD_SOURCEBRANCH -notmatch "main") -and ($env:CD_SOURCEBRANCH -notmatch "legacy"))
   {
     $cleanedSourceBranch = "$env:CD_SOURCEBRANCH" -replace "\/", "_"
-    Write-Output "Not a release branch, so appending branch name $cleanedSourceBranch to nipkg files..."
+    Write-Output "Not a release, main, or legacy branch, so appending branch name $cleanedSourceBranch to nipkg files..."
     $packageFiles = Get-ChildItem -Path "$env:CD_INSTALLERPATH\*.nipkg"
     Foreach ($packageFile in $packageFiles)
     {
