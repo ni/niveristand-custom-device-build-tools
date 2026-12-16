@@ -28,19 +28,6 @@ Else
     Write-Output "No release branch packages built; skipping manifest file"
   }
 
-  If (-not("$env:CD_SOURCEBRANCH" -match "release"))
-  {
-    $cleanedSourceBranch = "$env:CD_SOURCEBRANCH" -replace "\/", "_"
-    Write-Output "Not a release branch, so appending branch name $cleanedSourceBranch to nipkg files..."
-    $packageFiles = Get-ChildItem -Path "$env:CD_INSTALLERPATH\*.nipkg"
-    Foreach ($packageFile in $packageFiles)
-    {
-      If (-not("$packageFile" -match "$cleanedSourceBranch.nipkg"))
-      {
-        Rename-Item -Path "$packageFile" -NewName ("$packageFile" -replace "\.nipkg", "_$cleanedSourceBranch.nipkg")
-      }
-    }
-  }
   $finishedPackages = "$env:CD_PACKAGE_FINISHED $env:CD_LABVIEW_VERSION"
   Write-Host "##vso[task.setvariable variable=CD.Package.Finished]$finishedPackages"
 }
