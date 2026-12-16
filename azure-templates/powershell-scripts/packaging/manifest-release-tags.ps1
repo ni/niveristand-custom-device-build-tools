@@ -28,7 +28,7 @@ Else
     Write-Output "No release branch packages built; skipping manifest file"
   }
 
-  If (("$env:CD_SOURCEBRANCH" -notmatch "release") -and (("$env:CD_SOURCEBRANCH" -replace "^refs/heads/", "") -notin @("main", "legacy")))
+  If (($env:CD_SOURCEBRANCH -notmatch "release") -and ($env:CD_SOURCEBRANCH -notmatch "main") -and ($env:CD_SOURCEBRANCH -notmatch "legacy"))
   {
     $cleanedSourceBranch = "$env:CD_SOURCEBRANCH" -replace "\/", "_"
     Write-Output "Not a release, main, or legacy branch, so appending branch name $cleanedSourceBranch to nipkg files..."
