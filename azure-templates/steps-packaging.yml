@@ -43,7 +43,7 @@ steps:
           failOnStdErr: True
 
   - task: PowerShell@2
-    displayName: ${{ parameters.lvVersion }} Manifest and mark package built
+    displayName: ${{ parameters.lvVersion }} Manifest, nipkg labels, and mark package built
     inputs:
       targetType: 'filePath'
       filePath: 'niveristand-custom-device-build-tools/azure-templates/powershell-scripts/packaging/manifest-release-tags.ps1'
