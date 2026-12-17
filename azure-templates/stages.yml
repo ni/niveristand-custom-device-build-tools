@@ -83,6 +83,11 @@ parameters:
     type: string
     default: ''
 
+  # linuxExportFolders (optional): export folders containing Linux_x64 directories to publish
+  - name: linuxExportFolders
+    type: object
+    default: []
+
 # Note: If custom build steps are needed for a particular custom device, copy this entire template into the azure-pipeline and add steps before/after as needed
 stages:
   - stage: ${{ parameters.stageName }}_DiffVIs
@@ -224,3 +229,30 @@ stages:
             targetType: 'filePath'
             filePath: 'niveristand-custom-device-build-tools/azure-templates/powershell-scripts/finalization.ps1'
             failOnStdErr: True
+
+        - ${{ if gt(length(parameters.linuxExportFolders), 0) }}:
+          - task: PowerShell@2
+            displayName: Set Linux export timestamp
+            inputs:
+              targetType: inline
+              script: |
+                $timestamp = Get-Date -Format 'yyyyMMddHHmmss'
+                Write-Host "##vso[task.setvariable variable=LinuxExportTimestamp]$timestamp"
+
+          - ${{ each item in parameters.lvVersionsToBuild }}:
+            - ${{ each exportFolder in parameters.linuxExportFolders }}:
+              - task: PowerShell@2
+                displayName: Publish ${{ exportFolder }} Linux export for LabVIEW ${{ item.version }}
+                inputs:
+                  targetType: 'filePath'
+                  filePath: 'niveristand-custom-device-build-tools/azure-templates/powershell-scripts/publish-linux-export.ps1'
+                  failOnStdErr: True
+                  arguments: >
+                    -sourceBuildPath "$(CD.ArchivePath)\$(Build.BuildNumber)"
+                    -archiveLocation "${{ parameters.archiveLocation }}"
+                    -repoName "${{ parameters.repoName }}"
+                    -releaseVersion "${{ parameters.releaseVersion }}"
+                    -labviewVersion "${{ item.version }}"
+                    -bitness "${{ item.bitness }}"
+                    -exportFolder "${{ exportFolder }}"
+                    -timestamp "$(LinuxExportTimestamp)"
