@@ -162,7 +162,7 @@ stages:
 
                   sudo chmod -R 777 "$(Build.SourcesDirectory)"
 
-                  if [ "${{ parameters.repoName }}" = "niveristand-data-sharing-framework-custom-device" ]; then
+                  if [ "${{ parameters.repoName }}" = "data_sharing_framework_CD" ]; then
                     echo "[special case] Copying dependencies from Nirvana for ${{ parameters.repoName }}..."
                     baseDir="/mnt/nirvana/data_sharing_framework_CD/NI/export/main"
                     latestDir=$(find "$baseDir" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | sort | tail -n 1)
