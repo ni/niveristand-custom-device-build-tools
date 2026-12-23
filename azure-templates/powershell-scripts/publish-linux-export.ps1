@@ -25,6 +25,8 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'ArchiveWorkaround')]
     [switch]$archiveWorkaround,
 
+    [string]$xmlFile,
+
     [ValidatePattern('^\d{14}$')]
     [string]$timestamp = (Get-Date -Format 'yyyyMMddHHmmss')
 )
@@ -72,6 +74,13 @@ else {
     }
 }
 
+if ($xmlFile) {
+    $sourceXmlPath = Join-Path $sourceArchivePath "$exportFolder\$xmlFile"
+    if (-not (Test-Path -LiteralPath $sourceXmlPath -PathType Leaf)) {
+        throw "Linux export XML does not exist: $sourceXmlPath"
+    }
+}
+
 $addonsRoot = Split-Path -Path (Split-Path -Path $archiveRoot -Parent) -Parent
 $destinationParent = Join-Path $addonsRoot "Linux\$deviceName\$releaseVersion\Release\$timestamp\$labviewVersion\$exportFolder"
 New-Item -Path $destinationParent -ItemType Directory -Force | Out-Null
@@ -84,3 +93,12 @@ if (-not (Test-Path -LiteralPath $destinationPath -PathType $destinationType)) {
 }
 
 Write-Output "Published Linux export: $sourcePath -> $destinationPath"
+
+if ($xmlFile) {
+    $destinationXmlPath = Join-Path $destinationParent $xmlFile
+    Copy-Item -LiteralPath $sourceXmlPath -Destination $destinationXmlPath -Force
+    if (-not (Test-Path -LiteralPath $destinationXmlPath -PathType Leaf)) {
+        throw "Linux export copy did not create the expected XML: $destinationXmlPath"
+    }
+    Write-Output "Published Linux export XML: $sourceXmlPath -> $destinationXmlPath"
+}

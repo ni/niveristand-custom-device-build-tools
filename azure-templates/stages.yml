@@ -88,6 +88,11 @@ parameters:
     type: object
     default: []
 
+  # linuxExportXmlFiles (optional): export folder names mapped to XML filenames
+  - name: linuxExportXmlFiles
+    type: object
+    default: {}
+
 # Note: If custom build steps are needed for a particular custom device, copy this entire template into the azure-pipeline and add steps before/after as needed
 stages:
   - stage: ${{ parameters.stageName }}_DiffVIs
@@ -182,6 +187,7 @@ stages:
                     -labviewVersion "${{ item.version }}"
                     -bitness "${{ item.bitness }}"
                     -archiveWorkaround
+                    -xmlFile "${{ parameters.linuxExportXmlFiles['Custom Device'] }}"
 
         # Packaging Jobs
       - job: Job_Package_All
@@ -271,4 +277,5 @@ stages:
                     -labviewVersion "${{ item.version }}"
                     -bitness "${{ item.bitness }}"
                     -exportFolder "${{ exportFolder }}"
+                    -xmlFile "${{ parameters.linuxExportXmlFiles[exportFolder] }}"
                     -timestamp "$(LinuxExportTimestamp)"
