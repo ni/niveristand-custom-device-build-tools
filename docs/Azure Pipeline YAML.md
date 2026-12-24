@@ -70,6 +70,8 @@ Replace the comment with the parameters for your custom device pipeline. See [Az
 | `releaseVersion` | Yes | String | a version number with the format AA.B.C, where AA is the last two digits of the year, B is the quarter (0 = Q1, 3 = Q2, 5 = Q3, 8 = Q4), and C is used for patch releases |
 | `buildOutputLocation` | Yes | String | the relative path to the outputs of the build |
 | `archiveLocation` | Yes | String | a network path to the location where this build should be archived upon build completion |
+| `linuxExportFolders` | No | Sequence | In `stages.yml`, archive folders containing `Linux_x64` directories to publish |
+| `linuxExportXmlFiles` | No | Mapping | In `stages.yml`, map an export folder to an XML filename in that folder. The XML is copied beside `Linux_x64`, or beside the ECUMC LLB for its archive workaround. Missing configured XML files fail the task. |
 | `submodules` | No | Boolean | Set to `true` to use submodules; defaults to `false` |
 | `packages` | No | Nested Sequence | 1 or more Nested Sequences that contain a `controlFileName` and a Nested Sequence of `payloadMaps` |
 | →`controlFileName` | Yes<sup>1</sup> | String | the name of a control file found at the top level of the repo |
