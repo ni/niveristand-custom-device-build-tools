@@ -38,6 +38,8 @@ $sourceArchivePath = Join-Path $sourceBuildPath "$labviewVersion\$architecture"
 $archiveRoot = $archiveLocation.TrimEnd('\')
 $deviceName = $repoName
 $copyLlb = $false
+# The scan engine Linux stage runs first and creates the export folder.
+$useLatestExport = $repoName -eq 'niveristand-scan-engine-ethercat-custom-device'
 
 if ($archiveWorkaround) {
     $deviceName = Split-Path -Path $archiveRoot -Leaf
@@ -82,7 +84,19 @@ if ($xmlFile) {
 }
 
 $addonsRoot = Split-Path -Path (Split-Path -Path $archiveRoot -Parent) -Parent
-$destinationParent = Join-Path $addonsRoot "Linux\$deviceName\$releaseVersion\Release\$timestamp\$labviewVersion\$exportFolder"
+$releaseRoot = Join-Path $addonsRoot "Linux\$deviceName\$releaseVersion\Release"
+if ($useLatestExport) {
+    $latestExport = Get-ChildItem -LiteralPath $releaseRoot -Directory |
+        Where-Object { $_.Name -match '^\d{14}$' } |
+        Sort-Object -Property Name |
+        Select-Object -Last 1
+    if (-not $latestExport) {
+        throw "No existing Linux export folder found in: $releaseRoot"
+    }
+    $timestamp = $latestExport.Name
+}
+
+$destinationParent = Join-Path $releaseRoot "$timestamp\$labviewVersion\$exportFolder"
 New-Item -Path $destinationParent -ItemType Directory -Force | Out-Null
 Copy-Item -LiteralPath $sourcePath -Destination $destinationParent -Recurse -Force
 
